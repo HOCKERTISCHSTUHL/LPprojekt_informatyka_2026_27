@@ -4,6 +4,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <vector>
 #include <SFML/Graphics.hpp>
 
 using namespace std;
@@ -45,6 +46,9 @@ public:
 
     void odejmijZycie() {
         zycia = zycia - 1;
+        if (zycia < 0) {
+            zycia = 0;
+        }
         aktualizujNapis();
     }
 
@@ -75,6 +79,40 @@ public:
         }
         file << "Punkty: " << punkty << "   |   Zostalo czasu: " << (int)pozostalyCzas << " s\n";
         file.close();
+    }
+
+    string wczytajWynikiZPliku(string nazwaPliku) {
+        ifstream plik(nazwaPliku);
+        string tekst = "OSTATNIE WYNIKI:\n\n";
+
+        if (!plik.is_open()) {
+            tekst += "Brak zapisanych wynikow.\nZagraj najpierw gre!\n";
+        }
+        else {
+            vector<string> linie;
+            string linia;
+            while (getline(plik, linia)) {
+                linie.push_back(linia);
+            }
+            plik.close();
+
+            if (linie.size() == 0) {
+                tekst += "Brak zapisanych wynikow.\n";
+            }
+            else {
+                int liczbaLinii = (int)linie.size();
+                int start = 0;
+                if (liczbaLinii > 8) {
+                    start = liczbaLinii - 8;
+                }
+                for (int w = start; w < liczbaLinii; w++) {
+                    tekst += to_string(w + 1) + ". " + linie[w] + "\n";
+                }
+            }
+        }
+
+        tekst += "\nWcisnij ESC lub ENTER aby wrocic do menu";
+        return tekst;
     }
 
     void rysuj(sf::RenderWindow& window) {

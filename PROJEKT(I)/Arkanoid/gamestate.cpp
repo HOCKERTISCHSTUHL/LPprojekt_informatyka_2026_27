@@ -1,39 +1,13 @@
-#ifndef GAMESTATE_H
-#define GAMESTATE_H
+#include "gamestate.h"
 
-#include <iostream>
-#include <vector>
-#include <fstream>
-#include <string>
-#include <SFML/Graphics.hpp>
-#include "Paletka.h"
-#include "Pilka.h"
-#include "Kamien.h"
-#include "Statystyki.h"
-
-struct BlockData {
-    float x, y;
-    int hp;
-};
-
-class GameState
-{
-private:
-    sf::Vector2f paddlePosition; // pozycja paletki.
-    sf::Vector2f ballPosition; // pozycja pilki.
-    sf::Vector2f ballVelocity; // wektor predkosci pilki (niezbedny, by po wczytaniu pilka leciala w te sama strone).
-    std::vector<BlockData> blocks; // lista stanow wszystkich klockow.
-    int savedPoints;
-    int savedLives;
-    float savedTime;
-
-public:
-    void capture(const Paletka& pa, const Pilka& pi, const std::vector<Kamien>& st, const Statystyki& stats);
-    void print();
-    bool saveToFile(const std::string& filename);
-    bool loadFromFile(const std::string& filename);
-    void apply(Paletka& p, Pilka& b, std::vector<Kamien>& stones, Statystyki& stats);
-};
+GameState::GameState() {
+    paddlePosition = sf::Vector2f(320, 440);
+    ballPosition = sf::Vector2f(320, 300);
+    ballVelocity = sf::Vector2f(4, 3);
+    savedPoints = 0;
+    savedLives = 3;
+    savedTime = 120;
+}
 
 void GameState::capture(const Paletka& pa, const Pilka& pi, const std::vector<Kamien>& st, const Statystyki& stats) {
     paddlePosition = pa.getPosition();
@@ -44,7 +18,7 @@ void GameState::capture(const Paletka& pa, const Pilka& pi, const std::vector<Ka
     savedTime = stats.getCzas();
 
     blocks.clear();
-    for (int i = 0; i < st.size(); i++) {
+    for (int i = 0; i < (int)st.size(); i++) {
         if (st[i].getZniszczony() == false) {
             BlockData b;
             b.x = st[i].getPosition().x;
@@ -55,8 +29,7 @@ void GameState::capture(const Paletka& pa, const Pilka& pi, const std::vector<Ka
     }
 }
 
-//print() moze byc pozniej save()
-void GameState::print() {
+void GameState::print() const {
     std::cout << "paletka x=" << paddlePosition.x << " paletka y=" << paddlePosition.y << std::endl;
     std::cout << "pilka x=" << ballPosition.x << " pilka y=" << ballPosition.y
               << " vx=" << ballVelocity.x << " vy=" << ballVelocity.y << std::endl;
@@ -64,7 +37,7 @@ void GameState::print() {
     std::cout << "liczba blokow=" << blocks.size() << std::endl;
 }
 
-bool GameState::saveToFile(const std::string& filename) {
+bool GameState::saveToFile(const std::string& filename) const {
     std::ofstream file(filename);
     if (!file.is_open()) return false;
 
@@ -82,8 +55,8 @@ bool GameState::saveToFile(const std::string& filename) {
     file << "BLOCKS_COUNT " << blocks.size() << "\n";
 
     // Zapis blokow
-    for (const auto& block : blocks) {
-        file << block.x << " " << block.y << " " << block.hp << "\n";
+    for (int i = 0; i < (int)blocks.size(); i++) {
+        file << blocks[i].x << " " << blocks[i].y << " " << blocks[i].hp << "\n";
     }
 
     file.close();
@@ -94,32 +67,36 @@ bool GameState::loadFromFile(const std::string& filename) {
     std::ifstream file(filename);
     if (!file.is_open()) return false;
 
-    std::string label; // Zmienna na napisy pomocnicze (np. "PADDLE")
+    std::string label;
 
     // 1. Wczytaj Paletke
-    if (file >> label >> paddlePosition.x >> paddlePosition.y) {
-        // Dane wczytane do zmiennych tymczasowych w GameState
+    if (!(file >> label >> paddlePosition.x >> paddlePosition.y)) {
+        return false;
     }
 
     // 2. Wczytaj Pilke
-    if (file >> label >> ballPosition.x >> ballPosition.y >> ballVelocity.x >> ballVelocity.y) {
-        // ...
+    if (!(file >> label >> ballPosition.x >> ballPosition.y >> ballVelocity.x >> ballVelocity.y)) {
+        return false;
     }
 
     // 3. Wczytaj Statystyki
-    if (file >> label >> savedPoints >> savedLives >> savedTime) {
-        // ...
+    if (!(file >> label >> savedPoints >> savedLives >> savedTime)) {
+        return false;
     }
 
     // 4. Wczytaj Bloki
-    int blocksCount;
-    file >> label >> blocksCount;
+    int blocksCount = 0;
+    if (!(file >> label >> blocksCount)) {
+        return false;
+    }
 
-    blocks.clear(); // Czyscimy stare dane
+    blocks.clear();
     for (int i = 0; i < blocksCount; ++i) {
         float x, y;
         int hp;
-        file >> x >> y >> hp;
+        if (!(file >> x >> y >> hp)) {
+            return false;
+        }
         blocks.push_back({x, y, hp});
     }
 
@@ -127,18 +104,11 @@ bool GameState::loadFromFile(const std::string& filename) {
     return true;
 }
 
-// Metoda aplikujaca stan do gry
-void GameState::apply(Paletka& p, Pilka& b, std::vector<Kamien>& stones, Statystyki& stats) {
-    // Zakladamy, ze dodales setPosition do Paletki
+void GameState::apply(Paletka& p, Pilka& b, std::vector<Kamien>& stones, Statystyki& stats) const {
     p.setPosition(paddlePosition);
-
-    // Pilka ma juz metode reset/setPosition
     b.reset(ballPosition, ballVelocity);
-
-    // Przywrocenie punktow, zyc i czasu
     stats.ustawStan(savedPoints, savedLives, savedTime);
 
-    // Odtwarzanie blokow
     stones.clear();
     float szerokosc = 640;
     int iloscKolumn = 6;
@@ -146,9 +116,7 @@ void GameState::apply(Paletka& p, Pilka& b, std::vector<Kamien>& stones, Statyst
     float rozmiarY = 25;
     sf::Vector2f size(rozmiarX, rozmiarY);
 
-    for (const auto& data : blocks) {
-        stones.emplace_back(sf::Vector2f(data.x, data.y), size, data.hp);
+    for (int i = 0; i < (int)blocks.size(); i++) {
+        stones.emplace_back(sf::Vector2f(blocks[i].x, blocks[i].y), size, blocks[i].hp);
     }
 }
-
-#endif

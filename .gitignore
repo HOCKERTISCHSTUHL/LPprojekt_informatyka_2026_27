@@ -1,0 +1,24 @@
+# Visual Studio / pliki kompilacji
+.vs/
+.vscode/
+x64/
+Debug/
+Release/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.iobj
+*.ipdb
+*.tlog
+*.log
+*.sln
+*.slnx
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# Pliki generowane w trakcie dzialania gry i testow
+zapis.txt
+wyniki.txt
+test_zapis_tmp.txt

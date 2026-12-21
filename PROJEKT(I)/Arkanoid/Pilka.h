@@ -5,6 +5,7 @@
 #include <string>
 #include <SFML/Graphics.hpp>
 #include "Paletka.h"
+#include "Kamien.h"
 
 using namespace std;
 
@@ -16,7 +17,7 @@ private:
     sf::CircleShape shape;
 
 public:
-    // Konstruktor 
+    // Konstruktor
     Pilka(float startX, float startY, float startVx, float startVy, float startRadius) {
         pos.x = startX;
         pos.y = startY;
@@ -44,7 +45,7 @@ public:
         vel.y = -vel.y;
     }
 
-    // Sprawdzenie kolizji 
+    // Sprawdzenie kolizji ze scianami
     string kolizjaSciana(float width, float height) {
         string hit = "";
 
@@ -75,7 +76,7 @@ public:
         return hit;
     }
 
-    bool kolizjaPaletka(Paletka& pal) {
+    bool kolizjaPaletka(const Paletka& pal) {
         float lewaKrawedz = pal.getX() - pal.getSzerokosc() / 2;
         float prawaKrawedz = pal.getX() + pal.getSzerokosc() / 2;
         float gornaKrawedz = pal.getY() - pal.getWysokosc() / 2;
@@ -87,6 +88,28 @@ public:
                 }
                 pos.y = gornaKrawedz - radius;
                 shape.setPosition(pos);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Sprawdzenie kolizji z pojedynczym blokiem (Kamien)
+    bool kolizjaKamien(Kamien& blok) {
+        if (blok.getZniszczony() == true) {
+            return false;
+        }
+
+        float lewa = blok.getPosition().x;
+        float prawa = lewa + blok.getSize().x;
+        float gora = blok.getPosition().y;
+        float dol = gora + blok.getSize().y;
+
+        if (pos.x + radius >= lewa && pos.x - radius <= prawa) {
+            if (pos.y + radius >= gora && pos.y - radius <= dol) {
+                blok.trafienie();
+                odbijY();
                 return true;
             }
         }
