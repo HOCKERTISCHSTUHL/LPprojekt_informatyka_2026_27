@@ -26,7 +26,7 @@ public:
 
         napis.setFont(font);
         napis.setCharacterSize(20);
-        napis.setFillColor(sf::Color::White);
+        napis.setFillColor(sf::Color(255, 224, 238));
         napis.setPosition(20, 12);
 
         reset();
@@ -115,8 +115,8 @@ public:
         return tekst;
     }
 
-    void rysuj(sf::RenderWindow& window) {
-        window.draw(napis);
+    void rysuj(sf::RenderTarget& target) const {
+        target.draw(napis);
     }
 
     int getPunkty() const { return punkty; }

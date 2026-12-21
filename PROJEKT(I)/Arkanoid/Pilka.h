@@ -28,7 +28,7 @@ public:
         shape.setRadius(radius);
         shape.setOrigin(radius, radius);
         shape.setPosition(pos);
-        shape.setFillColor(sf::Color::White);
+        shape.setFillColor(sf::Color(255, 235, 245));
     }
 
     void przesun() {
@@ -131,8 +131,8 @@ public:
         return vel;
     }
 
-    void rysuj(sf::RenderWindow& window) {
-        window.draw(shape);
+    void rysuj(sf::RenderTarget& target) const {
+        target.draw(shape);
     }
 
     float getX() const { return pos.x; }
