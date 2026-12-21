@@ -27,7 +27,7 @@ public:
         shape.setSize(sf::Vector2f(szerokosc, wysokosc));
         shape.setOrigin(szerokosc / 2, wysokosc / 2);
         shape.setPosition(pos);
-        shape.setFillColor(sf::Color::Cyan);
+        shape.setFillColor(sf::Color(255, 128, 191));
     }
 
     void przesunLewo() {
@@ -67,8 +67,8 @@ public:
         return shape.getPosition();
     }
 
-    void rysuj(sf::RenderWindow& window) {
-        window.draw(shape);
+    void rysuj(sf::RenderTarget& target) const {
+        target.draw(shape);
     }
 
     float getX() const { return pos.x; }

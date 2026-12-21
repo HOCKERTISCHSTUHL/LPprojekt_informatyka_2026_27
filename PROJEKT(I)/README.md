@@ -72,7 +72,7 @@ Logika gry została w całości podzielona na niezależne klasy, dzięki czemu w
 - **ESC** – powrót do menu głównego
 
 ### Punktacja i warunki końca gry
-- Plansza składa się z siatki **7 × 6 bloków** o wytrzymałości zależnej od rzędu (niebieskie: 3 HP, żółte: 2 HP, czerwone: 1 HP).
+- Plansza składa się z siatki **7 × 6 bloków** o wytrzymałości zależnej od rzędu (fuksja: 3 HP, intensywny róż: 2 HP, jasny róż: 1 HP) na jagodowo-śliwkowym tle.
 - **+10 pkt** za trafienie bloku, **+20 pkt** bonusu za całkowite zniszczenie bloku.
 - Gracz zaczyna z **3 życiami** i limitem **120 sekund**.
 - Utrata piłki poniżej dolnej krawędzi odejmuje 1 życie. Wygrana następuje po usunięciu wszystkich bloków, a przegrana po utracie wszystkich żyć lub upływie czasu. Wynik zapisywany jest automatycznie do `wyniki.txt`.

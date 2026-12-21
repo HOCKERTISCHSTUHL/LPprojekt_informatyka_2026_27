@@ -24,18 +24,18 @@ Game::Game()
 
     m_napisPauza.setFont(m_font);
     m_napisPauza.setCharacterSize(36);
-    m_napisPauza.setFillColor(sf::Color::Yellow);
+    m_napisPauza.setFillColor(sf::Color(255, 182, 213));
     m_napisPauza.setString("PAUZA (wcisnij P)");
     m_napisPauza.setPosition(160, 220);
 
     m_napisKoniec.setFont(m_font);
     m_napisKoniec.setCharacterSize(26);
-    m_napisKoniec.setFillColor(sf::Color::White);
+    m_napisKoniec.setFillColor(sf::Color(255, 224, 238));
     m_napisKoniec.setPosition(110, 150);
 
     m_napisWyniki.setFont(m_font);
     m_napisWyniki.setCharacterSize(20);
-    m_napisWyniki.setFillColor(sf::Color::White);
+    m_napisWyniki.setFillColor(sf::Color(255, 224, 238));
     m_napisWyniki.setPosition(80, 50);
 
     utworzBloki();
@@ -236,7 +236,7 @@ void Game::update(float dt) {
     if (m_bloki.size() == 0) {
         cout << "WYGRANA! Punkty: " << m_stats->getPunkty() << endl;
         m_stats->zapiszWynikDoPliku("wyniki.txt");
-        m_napisKoniec.setFillColor(sf::Color::Green);
+        m_napisKoniec.setFillColor(sf::Color(255, 182, 213));
         m_napisKoniec.setString("WYGRANA!\n\nTwoje punkty: " + to_string(m_stats->getPunkty()) +
                                 "\nPozostaly czas: " + to_string((int)m_stats->getCzas()) +
                                 " s\n\nWcisnij ENTER aby wrocic do menu");
@@ -252,7 +252,7 @@ void Game::update(float dt) {
         if (m_stats->getZycia() <= 0) {
             cout << "KONIEC GRY! Punkty: " << m_stats->getPunkty() << endl;
             m_stats->zapiszWynikDoPliku("wyniki.txt");
-            m_napisKoniec.setFillColor(sf::Color::Red);
+            m_napisKoniec.setFillColor(sf::Color(255, 90, 150));
             m_napisKoniec.setString("KONIEC GRY!\n\nTwoje punkty: " + to_string(m_stats->getPunkty()) +
                                     "\n\nWcisnij ENTER aby wrocic do menu");
             m_aktualnyStan = KoniecGry;
@@ -268,7 +268,7 @@ void Game::update(float dt) {
     if (m_stats->getCzas() <= 0 && m_aktualnyStan == Playing) {
         cout << "KONIEC CZASU! Punkty: " << m_stats->getPunkty() << endl;
         m_stats->zapiszWynikDoPliku("wyniki.txt");
-        m_napisKoniec.setFillColor(sf::Color::Red);
+        m_napisKoniec.setFillColor(sf::Color(255, 90, 150));
         m_napisKoniec.setString("KONIEC CZASU!\n\nTwoje punkty: " + to_string(m_stats->getPunkty()) +
                                 "\n\nWcisnij ENTER aby wrocic do menu");
         m_aktualnyStan = KoniecGry;
@@ -276,7 +276,7 @@ void Game::update(float dt) {
 }
 
 void Game::render() {
-    m_window.clear(sf::Color(20, 20, 30));
+    m_window.clear(sf::Color(42, 16, 46));
 
     if (m_aktualnyStan == MenuGlowne) {
         m_menu->rysuj(m_window);
